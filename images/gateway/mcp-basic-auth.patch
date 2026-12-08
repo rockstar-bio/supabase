@@ -1,0 +1,29 @@
+--- a/lds.template.yaml
++++ b/lds.template.yaml
+@@ -696,22 +696,19 @@
+                             append_action: ADD_IF_ABSENT
+                         typed_per_filter_config:
+                           envoy.filters.http.cors:
+-                            '@type': >-
+-                              type.googleapis.com/envoy.config.route.v3.FilterConfig
+-                            disabled: true
+-                          envoy.filters.http.basic_auth:
+                             '@type': >-
+                               type.googleapis.com/envoy.config.route.v3.FilterConfig
+                             disabled: true
+                           envoy.filters.http.rbac:
+                             '@type': >-
+                               type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute
+-                            # Block access to /mcp by default
++                            # rockstar-bio: /mcp is open to MCP clients that send the
++                            # dashboard login (basic auth stays on for this route).
+                             rbac:
+                               rules:
+-                                action: DENY
++                                action: ALLOW
+                                 policies:
+-                                  deny_all:
++                                  allow_dashboard_login:
+                                     permissions:
+                                       - any: true
+                                     principals:

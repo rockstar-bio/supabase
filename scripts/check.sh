@@ -50,4 +50,14 @@ else
   echo "ok   no repo bind mounts"
 fi
 
+# 5. Our gateway patch (/mcp behind the dashboard login) applies to the vendored config.
+tmpd=$(mktemp -d)
+cp upstream/volumes/api/envoy/lds.template.yaml "$tmpd/"
+if (cd "$tmpd" && patch -p1 --dry-run -s < "$OLDPWD/images/gateway/mcp-basic-auth.patch" >/dev/null); then
+  echo "ok   gateway patch applies"
+else
+  echo "FAIL images/gateway/mcp-basic-auth.patch no longer applies to upstream lds.template.yaml"; fail=1
+fi
+rm -rf "$tmpd"
+
 exit $fail

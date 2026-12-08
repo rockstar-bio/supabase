@@ -152,6 +152,17 @@ for repo in sorted(missing):
     print(f"  warning: {repo} is not in the upstream compose; its tag was left as is")
 PY
 
+# --- our gateway patch must still apply --------------------------------------
+tmpd=$(mktemp -d)
+cp upstream/volumes/api/envoy/lds.template.yaml "$tmpd/"
+if (cd "$tmpd" && patch -p1 --dry-run -s < "$OLDPWD/images/gateway/mcp-basic-auth.patch" >/dev/null); then
+  echo "  images/gateway/mcp-basic-auth.patch still applies"
+else
+  echo "  WARNING: images/gateway/mcp-basic-auth.patch no longer applies to the new"
+  echo "  lds.template.yaml. Redo it against the new file (see UPGRADING.md) before merging."
+fi
+rm -rf "$tmpd"
+
 rm -rf "$CACHE"
 echo
 echo "Updated to $TARGET. Next: bash scripts/check.sh, review 'git diff', commit on a branch, open a PR."

@@ -29,6 +29,10 @@ This repo follows the official Supabase self-hosted releases (`self-hosted/vX.Y.
 - **Downgrades are refused.** Many Supabase migrations are one-way.
 - **Openship's compose review** stops an unreviewed compose change from deploying automatically. Your saved environment values are kept across redeploys.
 
+## Our gateway patch
+
+`images/gateway/mcp-basic-auth.patch` changes one route in upstream's `lds.template.yaml` (`/mcp` needs the dashboard login). `scripts/check.sh` and the gateway image build both fail if an update moves those lines. To redo it, edit the `/mcp` route in a copy of the new file: remove its `envoy.filters.http.basic_auth` `disabled: true` block, and change its RBAC `action` from `DENY` to `ALLOW`. Then save `diff -u a/lds.template.yaml b/lds.template.yaml` over the patch.
+
 ## Never change after the first deploy
 
 `POSTGRES_PASSWORD`, `JWT_SECRET`, `VAULT_ENC_KEY`, `REALTIME_DB_ENC_KEY`, `PG_META_CRYPTO_KEY`, the `db-config` volume, and the volume names in `docker-compose.yml`.

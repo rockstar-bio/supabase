@@ -13,7 +13,8 @@ Self-hosted Supabase for the Rockstar VPS. [Openship](https://vps.rockstar.bio) 
 | `.env.example` | Every variable the Openship project environment needs |
 | `scripts/generate-secrets.sh` | Generates secrets for a **new** install |
 | `scripts/update-upstream.sh` | Moves the repo to a newer Supabase release |
-| `scripts/check.sh` | Static checks (compose parses, env is documented, tags match upstream, no repo bind mounts) |
+| `images/gateway/mcp-basic-auth.patch` | Our only change to upstream config: `/mcp` needs the dashboard login instead of being blocked |
+| `scripts/check.sh` | Static checks (compose parses, env is documented, tags match upstream, no repo bind mounts, gateway patch applies) |
 | `.github/workflows/upstream-update.yml` | Each Monday it opens a PR when Supabase publishes a new self-hosted release |
 
 ## First install on the VPS
@@ -37,6 +38,16 @@ ssh -L 6543:127.0.0.1:6543 <vps>
 ```
 
 Then connect to `postgres://postgres.<POOLER_TENANT_ID>:<POSTGRES_PASSWORD>@127.0.0.1:6543/postgres`. Other Openship services reach it at `supavisor:6543`.
+
+### MCP server
+
+Studio's MCP server is at `https://<domain>/mcp`. Upstream blocks it, because it gives full database access. Here it is open, but only with the dashboard login (`DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD`). Add it to Claude Code with **local** scope, so the login never lands in a committed `.mcp.json`:
+
+```bash
+claude mcp add --scope local --transport http supabase-self "https://<domain>/mcp?features=docs%2Cdatabase%2Cdebugging%2Cdevelopment" --header "Authorization: Basic $(printf '%s' 'USER:PASSWORD' | base64)"
+```
+
+Changing `DASHBOARD_PASSWORD` changes this login too.
 
 ## Day to day
 
