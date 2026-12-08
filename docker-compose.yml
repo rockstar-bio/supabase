@@ -171,7 +171,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "curl -sSfL --head -o /dev/null -H \"Authorization: Bearer ${ANON_KEY}\" http://localhost:4000/api/tenants/realtime-dev/health"
+          "curl -sSfL --head -o /dev/null -H \"Authorization: Bearer $$HEALTHCHECK_ANON_KEY\" http://localhost:4000/api/tenants/realtime-dev/health"
         ]
       timeout: 5s
       interval: 30s
@@ -198,6 +198,8 @@ services:
       SEED_SELF_HOST: "true"
       RUN_JANITOR: "true"
       DISABLE_HEALTHCHECK_LOGGING: "true"
+      # Read by the healthcheck inside the container (Openship resolves env at deploy, not in healthcheck strings).
+      HEALTHCHECK_ANON_KEY: ${ANON_KEY}
 
   storage:
     image: supabase/storage-api:v1.98.7
