@@ -18,8 +18,11 @@ iat=$(date +%s); exp=$((iat + 5 * 365 * 24 * 3600))
 
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
 echo "JWT_SECRET=$JWT_SECRET"
-echo "ANON_KEY=$(jwt "{\"role\":\"anon\",\"iss\":\"supabase\",\"iat\":$iat,\"exp\":$exp}")"
-echo "SERVICE_ROLE_KEY=$(jwt "{\"role\":\"service_role\",\"iss\":\"supabase\",\"iat\":$iat,\"exp\":$exp}")"
+# Build payloads in variables: an inline {"a",...} inside $(...) gets brace-expanded by bash.
+anon_payload=$(printf '{"role":"anon","iss":"supabase","iat":%s,"exp":%s}' "$iat" "$exp")
+service_payload=$(printf '{"role":"service_role","iss":"supabase","iat":%s,"exp":%s}' "$iat" "$exp")
+echo "ANON_KEY=$(jwt "$anon_payload")"
+echo "SERVICE_ROLE_KEY=$(jwt "$service_payload")"
 echo "DASHBOARD_PASSWORD=$(openssl rand -hex 16)"
 echo "SECRET_KEY_BASE=$(openssl rand -base64 48 | tr -d '\n')"
 echo "REALTIME_DB_ENC_KEY=$(openssl rand -hex 8)"
