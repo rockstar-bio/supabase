@@ -1,0 +1,20 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static checks
+        run: bash scripts/check.sh
+      - name: Build custom images
+        run: |
+          for svc in db gateway realtime pooler functions; do
+            docker build -q -f images/$svc/Dockerfile -t check-$svc . >/dev/null
+            echo "ok   built $svc"
+          done

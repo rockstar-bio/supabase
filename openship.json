@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openship.io/openship.schema.json",
+  "display": { "name": "Supabase" },
+  "composePath": "docker-compose.yml"
+}
